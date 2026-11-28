@@ -63,8 +63,7 @@ Giant Gold, the whole gang.
 **You need:**
 
 1-  **Your own copy of the game**, dumped the Redump way: `Bomberman Land 3 (Japan).bin` + `.cue`.
-  No game files are shared here or anywhere in this project, so please don't ask. The bomb is
-  watching.
+  No game files are shared here or anywhere in this project, so please don't ask.
 2 - **On Windows:** nothing else. The patcher is a regular `.exe`.
 3 - **On macOS or Linux:** [Python 3](https://www.python.org/downloads/), which runs the same patcher.
 
@@ -74,10 +73,10 @@ Giant Gold, the whole gang.
    `BL3_English_Patcher.exe` on Windows, or **Source code (zip)** anywhere else.
 2. Open the patcher (on macOS or Linux, unzip and open `patch/BL3_Patcher.pyw`).
 3. Pick your `.bin`, then `BL3_EN.bl3p`, then where the English game should go.
-4. Click the **PATCH!** bomb. It explodes. That's normal. That's the whole point.
-5. Load `Bomberman Land 3 (English).cue` and play!
+4. Click the **PATCH!** bomb. It explodes. That's normal.
+5. Play!
 
-Your original game file is never touched. It just gets a new English-speaking sibling.
+Your original game file is never touched.
 
 <p align="center">
   <img src="images/patcher.webp" alt="The BL3 English Patcher" width="560">
