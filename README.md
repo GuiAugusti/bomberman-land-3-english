@@ -86,7 +86,7 @@ The patcher checks your game before changing a single byte. Wrong version, or a 
 already modified? It politely refuses and nothing happens.
 
 **Windows says it "protected your PC"?** That's because the `.exe` isn't signed (signing costs
-money every year, and we spent ours on bombs). Click **More info**, then **Run anyway**. The `.exe`
+money every year). Click **More info**, then **Run anyway**. The `.exe`
 is built by GitHub straight from the code in this repository, so it's the same patcher as the zip.
 
 <details>
