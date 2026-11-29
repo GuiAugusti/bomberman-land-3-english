@@ -55,8 +55,6 @@ Pretty much everything that talks, blinks or has a sign on it:
 - the comic strip collection
 - the pictures with Japanese text baked in, redrawn in English
 
-Names follow the official English releases wherever there is one: White Bomber, Pink Bomber,
-Giant Gold, the whole gang.
 
 ## 2. How to play?
 
