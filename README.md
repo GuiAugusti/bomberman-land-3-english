@@ -27,7 +27,7 @@ output folder, then click the PATCH! bomb (yes, it explodes) and have fun!
     <td width="33%" align="center" valign="top"><img src="images/screenshots/bompad.webp" alt="The BOMPAD"><br><sub>Bompad</sub></td>
   </tr>
   <tr>
-    <td width="33%" align="center" valign="top"><img src="images/screenshots/black_bomber.webp" alt="Black Bomber talking"><br><sub>Every line of dialogue</sub></td>
+    <td width="33%" align="center" valign="top"><img src="images/screenshots/black_bomber.webp" alt="Cool Black talking"><br><sub>Every line of dialogue</sub></td>
     <td width="33%" align="center" valign="top"><img src="images/screenshots/quiz.webp" alt="A quiz question"><br><sub>Pop quiz! (Hint: it's not the cherry family)</sub></td>
     <td width="33%" align="center" valign="top"><img src="images/screenshots/stage_show.webp" alt="Three characters on a stage"><br><sub>Attractions</sub></td>
   </tr>

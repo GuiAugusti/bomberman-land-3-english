@@ -42,6 +42,7 @@ except ImportError:
 APP_TITLE = 'BL3 English Patcher'
 WINDOW_TITLE = 'BL3 English Patcher'
 PROJECT_URL = 'https://github.com/GuiAugusti/bomberman-land-3-english'
+WIDESCREEN_URL = 'https://github.com/GuiAugusti/bomberman-land-3-widescreen'
 FONT_FILES = ('MPLUSRounded1c-Black.ttf', 'MPLUSRounded1c-ExtraBold.ttf')
 HEAVY, BOLD = 'Rounded Mplus 1c Black', 'Rounded Mplus 1c ExtraBold'
 
@@ -118,11 +119,15 @@ def clear_saved_data():
     return not os.path.exists(folder)
 
 PROJECT_LINK = 'github.com/GuiAugusti/bomberman-land-3-english'
+WIDESCREEN_LINK = 'github.com/GuiAugusti/bomberman-land-3-widescreen'
+LINKS = {PROJECT_LINK: PROJECT_URL, WIDESCREEN_LINK: WIDESCREEN_URL}     # shown text -> address
 CREDITS_NOTE = ('This game is very special to me. I hope you can have as much fun as I had finally realizing '
                 'my dream of fully understanding it!')
 CREDITS_ROWS = (('About', 'A free and independent, AI-assisted translation project. It is not for sale.'),
                 ('Font', 'M+ Rounded 1c, SIL Open Font License'),
-                ('Project page', PROJECT_LINK))
+                ('Project page', PROJECT_LINK),
+                ('Widescreen', WIDESCREEN_LINK))
+DONE_WIDESCREEN = "Want to play in widescreen? There's a patch for that:"
 CREDITS_LEGAL = ('Bomberman Land 3 \u00a9 2005 Hudson Soft. This fan patch is not affiliated with or endorsed by '
                  'Hudson Soft or Konami.')
 
@@ -624,13 +629,28 @@ class SoundButton(Pressable):
             SFX.play('hover')
 
 
+LINK_FILL, LINK_HOT = '#bfe3ff', '#ffffff'
+
+
+def add_link(c, pt, x, y, text, url, px=15):
+    """a web address you can click: light blue, white and underlined under the pointer"""
+    font = pt.f('bold', px)
+    i = c.create_text(x * pt.S, y * pt.S, text=text, font=font, fill=LINK_FILL, anchor='nw')
+    c.tag_bind(i, '<Enter>', lambda e: (c.itemconfigure(i, fill=LINK_HOT, font=font + ('underline',)),
+                                        c.configure(cursor='hand2'), SFX.play('hover')))
+    c.tag_bind(i, '<Leave>', lambda e: (c.itemconfigure(i, fill=LINK_FILL, font=font), c.configure(cursor='')))
+    c.tag_bind(i, '<ButtonRelease-1>', lambda e: (SFX.play('click'), webbrowser.open(url)))
+    return i
+
+
 class Popup(tk.Toplevel):
     """message window in the same style; returns the label of the prompt pressed (None if closed)"""
     TITLES = {'done': 'Patch applied', 'error': "Can't continue", 'question': 'File already exists'}
 
     SOUNDS = {'error': 'bonk', 'question': 'pop', 'info': 'pop'}
 
-    def __init__(self, app, kind, message, buttons=('OK',), title=None, default=None, sound=None):
+    def __init__(self, app, kind, message, buttons=('OK',), title=None, default=None, sound=None, extra=None):
+        """extra: (sentence, address text) shown under the message, the address clickable"""
         super().__init__(app)
         self.withdraw()
         self.title(WINDOW_TITLE)
@@ -644,7 +664,13 @@ class Popup(tk.Toplevel):
         probe = c.create_text(0, 0, text=message, font=pt.f('bold', 15), width=(w - 48) * S, anchor='nw')
         th = (c.bbox(probe)[3] - c.bbox(probe)[1]) / S
         c.delete(probe)
-        h = 56 + 22 + th + 22 + 56
+        eh = 0
+        if extra:
+            probe = c.create_text(0, 0, text=extra[0], font=pt.f('bold', 15), width=(w - 48) * S, anchor='nw')
+            eh = (c.bbox(probe)[3] - c.bbox(probe)[1]) / S
+            c.delete(probe)
+            eh += 18 + 4 + 20                   # the gap above, the gap below, the address line
+        h = 56 + 22 + th + eh + 22 + 56
         c.configure(height=h * S)
         c.create_rectangle(0, 0, w * S, 48 * S, fill=BAND, outline='')
         c.create_rectangle(0, 46 * S, w * S, 51 * S, fill=STRIP, outline='')
@@ -653,6 +679,11 @@ class Popup(tk.Toplevel):
         pt.text(22, 24, title or self.TITLES.get(kind, APP_TITLE), 'heavy', 22, anchor='w')
         c.create_text(24 * S, 78 * S, text=message, font=pt.f('bold', 15), width=(w - 48) * S, anchor='nw',
                       fill='#ffffff')
+        if extra:
+            y = 78 + th + 18
+            c.create_text(24 * S, y * S, text=extra[0], font=pt.f('bold', 15), width=(w - 48) * S, anchor='nw',
+                          fill='#ffffff')
+            add_link(c, pt, 24, y + eh - 18 - 20, extra[1], LINKS[extra[1]])
         x1 = w - 18
         for label in reversed(buttons):
             p = Prompt(pt, x1, h - 48, label, lambda l=label: self.finish(l))
@@ -685,7 +716,7 @@ class Credits(tk.Toplevel):
         self.title(WINDOW_TITLE)
         self.resizable(False, False)
         S = app.S
-        w = 600
+        w = 640                                       # room for the widescreen address on one line
         c = tk.Canvas(self, width=w * S, height=10, highlightthickness=0, bg=FIELD)
         c.pack()
         pt = Painter(c, S, app.fonts)
@@ -716,16 +747,10 @@ class Credits(tk.Toplevel):
         # the facts: a label column and a value column
         lw = max(tkfont.Font(c, font=pt.f('heavy', 15)).measure(k) for k, v in CREDITS_ROWS) / S + 18
         for key, value in CREDITS_ROWS:
-            vh = height(value, 'bold', 15, w - 48 - lw)
+            vh = 20 if value in LINKS else height(value, 'bold', 15, w - 48 - lw)    # addresses: one line
             pt.text(24, y, key, 'heavy', 15, anchor='nw', ow=1.6)
-            if value == PROJECT_LINK:
-                link = c.create_text((24 + lw) * S, y * S, text=value, font=pt.f('bold', 15), fill='#bfe3ff',
-                                     anchor='nw')
-                c.tag_bind(link, '<Enter>', lambda e, i=link: (c.itemconfigure(i, fill='#ffffff', font=pt.f('bold', 15) + ('underline',)),
-                                                               c.configure(cursor='hand2'), SFX.play('hover')))
-                c.tag_bind(link, '<Leave>', lambda e, i=link: (c.itemconfigure(i, fill='#bfe3ff', font=pt.f('bold', 15)),
-                                                               c.configure(cursor='')))
-                c.tag_bind(link, '<ButtonRelease-1>', lambda e: (SFX.play('click'), webbrowser.open(PROJECT_URL)))
+            if value in LINKS:
+                add_link(c, pt, 24 + lw, y, value, LINKS[value])
             else:
                 c.create_text((24 + lw) * S, y * S, text=value, font=pt.f('bold', 15), fill='#ffffff',
                               width=(w - 48 - lw) * S, anchor='nw')
@@ -1189,8 +1214,8 @@ class App(tk.Tk):
         self.log.see('end')
         self.log.configure(state='disabled')
 
-    def popup(self, kind, message, buttons=('OK',), title=None, default=None, sound=None):
-        return Popup(self, kind, message, buttons, title, default, sound).result
+    def popup(self, kind, message, buttons=('OK',), title=None, default=None, sound=None, extra=None):
+        return Popup(self, kind, message, buttons, title, default, sound, extra).result
 
     # ---- credits and clear data ----
     def show_credits(self):
@@ -1342,7 +1367,7 @@ class App(tk.Tk):
                     self.progress_done()
                     self.status('Done! %d sectors patched. Your English game is ready.' % n, '#d8ffc8')
                     if self.popup('done', 'Your English game is ready:\n\n%s' % out, ('Open folder', 'OK'),
-                                  default='OK') == 'Open folder':
+                                  default='OK', extra=(DONE_WIDESCREEN, WIDESCREEN_LINK)) == 'Open folder':
                         show_in_folder(out)
                 elif kind == 'fail':
                     self.shown = self.prog
