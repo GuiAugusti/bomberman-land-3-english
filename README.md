@@ -45,7 +45,7 @@ output folder, then click the PATCH! bomb (yes, it explodes) and have fun!
 
 ## 1. What's translated
 
-Pretty much everything that talks, blinks or has a sign on it:
+Pretty much everything:
 
 - every menu and option
 - the story, and every single character's lines
